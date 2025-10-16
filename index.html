@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Questionnaire – Vie de couple (20 questions)</title>
+  <meta name="description" content="Questionnaire sérieux sur la vie de couple — 20 questions, 3 choix. Partage et comparaison à distance sans serveur." />
+  <style>
+    :root{
+      --bg:#0b0c10; --card:#121418; --ink:#e8e8e8; --muted:#a9b0b8; --accent:#6dd3ff; --line:#1e232b; --ok:#2ecc71; --warn:#f1c40f; --bad:#e74c3c;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Inter,Arial,sans-serif;
+      background:linear-gradient(180deg,#0b0c10 0%, #0e1116 60%, #0b0c10 100%); color:var(--ink);
+    }
+    .wrap{max-width:900px; margin:32px auto; padding:0 16px}
+    header{display:flex; flex-direction:column; gap:12px; margin-bottom:16px}
+    h1{font-size:clamp(22px,2.8vw,32px); margin:0}
+    p.lead{color:var(--muted); margin:0}
+    .card{
+      background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; box-shadow:0 10px 30px rgba(0,0,0,.25);
+    }
+    .toolbar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0 20px}
+    button, .btn{
+      background:#161a20; color:var(--ink); border:1px solid var(--line);
+      padding:10px 14px; border-radius:12px; cursor:pointer; transition:.15s transform,.15s background,.15s border-color;
+    }
+    button:hover{transform:translateY(-1px); border-color:#2a3140}
+    .btn-accent{background:#111820; border-color:#223040}
+    .btn-accent:hover{background:#142131; border-color:#2e4761}
+    .btn-primary{background:var(--accent); color:#081018; border-color:transparent; font-weight:600}
+    .btn-primary:hover{filter:brightness(1.05)}
+    .grid{display:grid; gap:16px}
+    @media(min-width:720px){ .grid{grid-template-columns:1fr 1fr} }
+    .q{
+      background:#0f1217; border:1px solid var(--line); border-radius:14px; padding:14px;
+    }
+    .q h3{margin:0 0 8px 0; font-size:16px}
+    .opts{display:flex; gap:10px; flex-wrap:wrap}
+    .opt{
+      display:flex; align-items:center; gap:8px; padding:10px 12px; border:1px solid #222832; border-radius:10px; cursor:pointer;
+      user-select:none; background:#0d1116; transition:.12s border-color, .12s background;
+    }
+    .opt:hover{border-color:#2b3442; background:#101621}
+    .opt input{accent-color:var(--accent)}
+    .muted{color:var(--muted)}
+    .hr{height:1px; background:var(--line); margin:18px 0}
+    .foot{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .tag{font-size:12px; color:var(--muted); background:#0e131a; border:1px solid var(--line); padding:6px 8px; border-radius:8px}
+    .result{
+      margin-top:18px; padding:14px; background:#0e1319; border:1px solid var(--line); border-radius:12px;
+    }
+    .result h4{margin:0 0 8px 0}
+    .kvs{display:flex; gap:10px; flex-wrap:wrap}
+    .kv{background:#0c1117; border:1px solid var(--line); padding:8px 10px; border-radius:10px; font-size:14px}
+    .copy{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+    input[type="text"], input[type="url"], textarea{
+      width:100%; background:#0d1016; border:1px solid var(--line); border-radius:10px; color:var(--ink); padding:10px 12px;
+      font-family:inherit; outline:none;
+    }
+    input[type="text"]:focus, input[type="url"]:focus, textarea:focus{border-color:#2a3342}
+    .warn{color:var(--warn)}
+    .ok{color:var(--ok)}
+    .bad{color:var(--bad)}
+    .small{font-size:12px}
+    .flex{display:flex; gap:10px; align-items:center}
+    a.link{color:var(--accent); text-decoration:none; border-bottom:1px dashed #3a6b86}
+    .badge{font-size:11px; padding:3px 8px; border-radius:999px; border:1px solid var(--line); background:#0c1219; color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>🌿 Questionnaire – Vie de couple</h1>
+      <p class="lead">20 questions, 3 choix. Sérieux et concret. <span class="badge">Aucune inscription • 100% local</span></p>
+    </header>
+
+    <div class="card">
+      <div class="toolbar">
+        <button id="btnStartOver" title="Effacer les réponses">↺ Réinitialiser</button>
+        <button id="btnFillDemo" class="btn">Remplir en démo</button>
+        <button id="btnExport" class="btn-accent">📤 Générer mon lien de partage</button>
+        <button id="btnCompare" class="btn-primary">🔗 Coller le lien de l’autre pour comparer</button>
+      </div>
+
+      <div id="questions" class="grid" aria-live="polite"></div>
+
+      <div class="hr"></div>
+
+      <div class="foot">
+        <span class="tag" id="progressTag">0 / 20 répondues</span>
+        <span class="tag">Sauvegarde auto</span>
+        <span class="tag">Partage via URL (hash)</span>
+      </div>
+
+      <div class="result" id="resultBox" hidden>
+        <h4>Résultats</h4>
+        <div class="kvs" id="kvBox"></div>
+        <div class="hr"></div>
+        <div class="copy">
+          <input type="url" id="shareUrl" readonly>
+          <button id="btnCopy" class="btn-accent">Copier</button>
+        </div>
+        <p class="small muted">Envoie ce lien à l’autre personne. Elle répond de son côté. Pour comparer, colle ensuite son lien via “Coller le lien de l’autre”.</p>
+      </div>
+    </div>
+
+    <div class="card" id="compareCard" hidden>
+      <h2>Comparer deux réponses</h2>
+      <p class="muted small">Colle ci-dessous le <strong>lien de l’autre personne</strong> (ou son code après le “#”)</p>
+      <div class="flex">
+        <input type="text" id="peerInput" placeholder="https://…#result=… ou directement le code" />
+        <button id="btnRunCompare" class="btn-primary">Comparer</button>
+      </div>
+      <div id="compareOut" class="result" hidden></div>
+    </div>
+
+    <footer style="margin:22px 0; color:var(--muted)" class="small">
+      Astuce : tu peux ouvrir ce lien en mode privé pour répondre en “Personne B”, puis revenir ici et coller le lien B pour voir la compatibilité.
+    </footer>
+  </div>
+
+  <script>
+    // ------------------------------
+    // Données du questionnaire
+    // ------------------------------
+    const QUESTIONS = [
+      { t:"Quand ton/ta partenaire traverse une mauvaise période, tu :", o:["A) Essaies de trouver une solution concrète","B) Restes présent(e) et à l’écoute","C) Préfères prendre du recul"] },
+      { t:"Pour toi, la fidélité, c’est :", o:["A) Physique uniquement","B) Émotionnelle avant tout","C) Les deux sont indissociables"] },
+      { t:"Quand il y a un conflit, tu as tendance à :", o:["A) Vouloir régler ça tout de suite","B) Prendre du temps pour te calmer","C) Laisser le temps effacer les choses"] },
+      { t:"Dans le couple, l’argent :", o:["A) Doit être mis en commun","B) Se gère séparément","C) Se discute selon les besoins"] },
+      { t:"Le rôle des compromis :", o:["A) Essentiel, sinon rien ne tient","B) Nécessaire, mais à petites doses","C) Souvent synonyme de renoncement"] },
+      { t:"Si ton/ta partenaire change beaucoup avec le temps :", o:["A) Tu t’adaptes","B) Tu t’inquiètes","C) Tu considères que c’est normal"] },
+      { t:"La routine, pour toi :", o:["A) Un poison","B) Une stabilité rassurante","C) Quelque chose à pimenter de temps en temps"] },
+      { t:"Dans les moments difficiles, tu attends de ton/ta partenaire :", o:["A) Du soutien concret","B) De la douceur et de l’écoute","C) Qu’il/elle te laisse gérer seul(e)"] },
+      { t:"La communication dans le couple, c’est :", o:["A) La base","B) Importante, mais pas toujours nécessaire","C) Souvent surestimée"] },
+      { t:"Les réseaux sociaux dans une relation :", o:["A) Peuvent nuire à la confiance","B) Dépendent de la transparence du couple","C) Ne changent rien si la base est solide"] },
+      { t:"Les gestes d’affection :", o:["A) Indispensables","B) Moins importants que les actes","C) Bonus agréable"] },
+      { t:"L’intimité sexuelle :", o:["A) Indissociable de l’amour","B) Peut fluctuer sans que ce soit grave","C) Devient secondaire avec le temps"] },
+      { t:"Si ton/ta partenaire ne partage pas tes valeurs profondes :", o:["A) C’est un problème","B) Vous pouvez apprendre l’un de l’autre","C) L’amour compense"] },
+      { t:"La jalousie :", o:["A) Une preuve d’amour modérée","B) Un manque de confiance","C) Une émotion à apprivoiser"] },
+      { t:"Les projets à deux :", o:["A) Donnent un sens à la relation","B) Peuvent mettre de la pression","C) Dépendent du moment de la vie"] },
+      { t:"Quand tu te sens incompris(e) :", o:["A) Tu expliques calmement","B) Tu te renfermes","C) Tu attends que l’autre revienne"] },
+      { t:"La liberté personnelle dans un couple :", o:["A) Doit être protégée","B) Se négocie selon les situations","C) Se construit à deux"] },
+      { t:"Si ton/ta partenaire veut plus de temps seul(e) :", o:["A) Tu le/la respectes sans t’inquiéter","B) Tu doutes un peu","C) Tu le prends personnel"] },
+      { t:"La famille de ton/ta partenaire :", o:["A) Fait partie du deal","B) Doit garder une certaine distance","C) T’intéresse si ça se passe bien"] },
+      { t:"L’amour durable, pour toi, c’est :", o:["A) Une décision quotidienne","B) Une alchimie rare","C) Une suite d’équilibres à entretenir"] },
+    ];
+
+    const STORAGE_KEY = "couple_quiz_v1";
+    const qsEl = document.getElementById("questions");
+    const progressTag = document.getElementById("progressTag");
+    const resultBox = document.getElementById("resultBox");
+    const kvBox = document.getElementById("kvBox");
+    const shareUrl = document.getElementById("shareUrl");
+    const compareCard = document.getElementById("compareCard");
+    const peerInput = document.getElementById("peerInput");
+    const compareOut = document.getElementById("compareOut");
+
+    // Utilitaires
+    const encode = obj => btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+    const decode = str => JSON.parse(decodeURIComponent(escape(atob(str))));
+    const clamp = (n,min,max)=>Math.max(min,Math.min(max,n));
+
+    // Rendu des questions
+    function render() {
+      qsEl.innerHTML = "";
+      const saved = loadAnswers();
+      QUESTIONS.forEach((q, idx) => {
+        const card = document.createElement("div");
+        card.className = "q";
+        const h = document.createElement("h3");
+        h.textContent = (idx+1)+". "+q.t;
+        card.appendChild(h);
+
+        const opts = document.createElement("div");
+        opts.className = "opts";
+
+        q.o.forEach((label, k) => {
+          const id = `q${idx}_opt${k}`;
+          const wrap = document.createElement("label");
+          wrap.className = "opt";
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = `q${idx}`;
+          input.value = ["A","B","C"][k];
+          input.id = id;
+          if (saved[idx] === input.value) input.checked = true;
+          input.addEventListener("change", onChange);
+          const span = document.createElement("span");
+          span.textContent = label;
+          wrap.appendChild(input); wrap.appendChild(span);
+          opts.appendChild(wrap);
+        });
+
+        card.appendChild(opts);
+        qsEl.appendChild(card);
+      });
+      updateProgress();
+    }
+
+    function onChange(){
+      saveAnswers(currentAnswers());
+      updateProgress();
+      hideResults();
+    }
+
+    function currentAnswers(){
+      const ans = Array(QUESTIONS.length).fill(null);
+      QUESTIONS.forEach((_, i) => {
+        const checked = document.querySelector(`input[name="q${i}"]:checked`);
+        if (checked) ans[i] = checked.value;
+      });
+      return ans;
+    }
+
+    function countAnswered(ans){
+      return ans.filter(Boolean).length;
+    }
+
+    function updateProgress(){
+      const n = countAnswered(currentAnswers());
+      progressTag.textContent = `${n} / ${QUESTIONS.length} répondues`;
+    }
+
+    function saveAnswers(ans){
+      try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(ans)); }catch(e){}
+    }
+    function loadAnswers(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return Array(QUESTIONS.length).fill(null);
+        const a = JSON.parse(raw);
+        if (!Array.isArray(a) || a.length !== QUESTIONS.length) return Array(QUESTIONS.length).fill(null);
+        return a;
+      }catch(e){ return Array(QUESTIONS.length).fill(null); }
+    }
+
+    function summarize(ans){
+      // Petit profil simple : ratio A/B/C + complétude
+      const counts = {A:0,B:0,C:0};
+      ans.forEach(v => { if (v) counts[v]++; });
+      const total = countAnswered(ans);
+      const pct = k => total ? Math.round(100*counts[k]/total) : 0;
+      return {
+        total,
+        A: counts.A, B: counts.B, C: counts.C,
+        pctA: pct("A"), pctB: pct("B"), pctC: pct("C")
+      };
+    }
+
+    function showResults(){
+      const ans = currentAnswers();
+      const s = summarize(ans);
+      const payload = {
+        v:1,
+        ts: Date.now(),
+        answers: ans
+      };
+      const code = encode(payload);
+      const url = location.origin + location.pathname + "#result=" + code;
+      kvBox.innerHTML = `
+        <div class="kv">Répondues: <strong>${s.total}/${QUESTIONS.length}</strong></div>
+        <div class="kv">Profil A/B/C: <strong>${s.A}</strong>/<strong>${s.B}</strong>/<strong>${s.C}</strong></div>
+        <div class="kv">Ratios: A ${s.pctA}% · B ${s.pctB}% · C ${s.pctC}%</div>
+      `;
+      shareUrl.value = url;
+      resultBox.hidden = false;
+    }
+    function hideResults(){ resultBox.hidden = true; }
+
+    function copyShare(){
+      shareUrl.select();
+      shareUrl.setSelectionRange(0, 99999);
+      document.execCommand("copy");
+      const orig = shareUrl.value;
+      shareUrl.value = "Lien copié ✅";
+      setTimeout(()=>shareUrl.value = orig, 900);
+    }
+
+    // Comparaison
+    function openCompare(){
+      compareCard.hidden = false;
+      // Si l’URL actuelle contient déjà un #result, on le garde visible pour info.
+      const my = readHashResult();
+      if (my) {
+        // rien à faire, c’est ton propre jeu
+      } else {
+        // Si aucun hash, on génère un lien temporaire pour faciliter le partage
+        showResults();
+      }
+      window.scrollTo({top:document.body.scrollHeight, behavior:"smooth"});
+    }
+
+    function readHashResult(){
+      const m = location.hash.match(/#result=([A-Za-z0-9+/=._-]+)/);
+      if (!m) return null;
+      try{
+        const code = m[1].replace(/^result=/,'');
+        return decode(code);
+      }catch(e){ return null; }
+    }
+
+    function extractCodeFromInput(txt){
+      if (!txt) return null;
+      const hashIdx = txt.indexOf("#result=");
+      let code = txt.trim();
+      if (hashIdx >= 0) code = txt.slice(hashIdx + 8); // after "#result="
+      // nettoyer espaces
+      code = code.replace(/^\s+|\s+$/g,"");
+      // garder uniquement base64 chars
+      if (!/^[A-Za-z0-9+/=._-]+$/.test(code)) return null;
+      return code;
+    }
+
+    function compareNow(){
+      const peerRaw = peerInput.value.trim();
+      const peerCode = extractCodeFromInput(peerRaw);
+      if (!peerCode){
+        compareOut.hidden = false;
+        compareOut.innerHTML = `<p class="bad">Code/lien invalide. Assure-toi de coller <em>tout</em> après le “#result=” ou le lien complet.</p>`;
+        return;
+      }
+      let peer;
+      try{ peer = decode(peerCode); }catch(e){
+        compareOut.hidden = false;
+        compareOut.innerHTML = `<p class="bad">Impossible de décoder le code. Vérifie le lien transmis.</p>`;
+        return;
+      }
+      if (!peer || !peer.answers || peer.answers.length !== QUESTIONS.length){
+        compareOut.hidden = false;
+        compareOut.innerHTML = `<p class="bad">Ce code ne correspond pas à ce questionnaire.</p>`;
+        return;
+      }
+      const mine = currentAnswers();
+      const a = mine;
+      const b = peer.answers;
+
+      let matches = 0, answeredBoth = 0;
+      const diffs = [];
+      for (let i=0;i<QUESTIONS.length;i++){
+        if (a[i] && b[i]){
+          answeredBoth++;
+          if (a[i] === b[i]) matches++;
+          else diffs.push({i, mine:a[i], peer:b[i]});
+        }
+      }
+      const compat = answeredBoth ? Math.round(100*matches/answeredBoth) : 0;
+
+      const disagreeList = diffs.map(d =>
+        `<li>Q${d.i+1}: toi <strong>${d.mine}</strong> vs lui/elle <strong>${d.peer}</strong></li>`
+      ).join("");
+
+      compareOut.hidden = false;
+      compareOut.innerHTML = `
+        <h4>Compatibilité: <span class="${compat>=70?'ok':compat>=50?'warn':'bad'}">${compat}%</span></h4>
+        <p class="muted small">Calcul: réponses identiques / questions répondues par les deux.</p>
+        <div class="hr"></div>
+        <p><strong>Répondues par les deux:</strong> ${answeredBoth} / ${QUESTIONS.length}</p>
+        ${diffs.length ? `<details><summary>Divergences (${diffs.length})</summary><ul>${disagreeList}</ul></details>` : `<p>Vous êtes étonnamment alignés. À surveiller: la routine 😉</p>`}
+      `;
+      window.scrollTo({top:document.body.scrollHeight, behavior:"smooth"});
+    }
+
+    // Actions
+    document.getElementById("btnStartOver").addEventListener("click", ()=>{
+      if (confirm("Effacer toutes tes réponses ?")){
+        localStorage.removeItem(STORAGE_KEY);
+        render(); hideResults(); compareOut.hidden = true;
+      }
+    });
+
+    document.getElementById("btnFillDemo").addEventListener("click", ()=>{
+      const demo = QUESTIONS.map(()=> ["A","B","C"][Math.floor(Math.random()*3)]);
+      saveAnswers(demo); render();
+    });
+
+    document.getElementById("btnExport").addEventListener("click", showResults);
+    document.getElementById("btnCopy").addEventListener("click", copyShare);
+    document.getElementById("btnCompare").addEventListener("click", openCompare);
+    document.getElementById("btnRunCompare").addEventListener("click", compareNow);
+
+    // Auto-chargement depuis hash (si quelqu’un ouvre un lien reçu)
+    (function init(){
+      render();
+      const incoming = readHashResult();
+      if (incoming && Array.isArray(incoming.answers)){
+        // On ne remplace pas tes réponses automatiquement, on te montre juste le lien de l’autre
+        compareCard.hidden = false;
+        peerInput.value = location.href;
+      }
+    })();
+  </script>
+</body>
+</html>
